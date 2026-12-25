@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EA INSTALLER｜MT5 用 EA を貼り付けるだけでインストールする無料アプリ</title>
+<meta name="description" content="MT5 用 EA のソースコード（.mq5）を、貼り付けるかファイルを読み込むだけで MT5 にインストールできる無料アプリ。Windows / Mac 対応。登録不要・オフラインで動作。">
+<meta name="robots" content="index,follow">
+<style>
+  :root {
+    --ink: #0b0b0b; --ink-2: #3a3a3a; --ink-3: #6b6b6b;
+    --line: #dcdcdc; --line-2: #ececec; --paper: #fff; --paper-2: #f6f6f5;
+    --ng: #a3261c;
+    --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+    --mono: "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; word-break: auto-phrase; line-break: strict; }
+  a { color: inherit; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 28px; }
+
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+  .logo { font-weight: 300; letter-spacing: .32em; font-size: 15px; text-decoration: none; }
+  nav a { font-size: 12px; color: var(--ink-3); text-decoration: none; margin-left: 20px; letter-spacing: .05em; }
+  nav a:hover { color: var(--ink); }
+
+  .hero { text-align: center; padding: 88px 0 72px; border-bottom: 1px solid var(--ink); }
+  .hero h1 { margin: 0; font-weight: 300; font-size: clamp(30px, 6vw, 48px); letter-spacing: .38em; text-indent: .38em; }
+  .hero .tag { margin: 14px 0 0; font-size: 12px; letter-spacing: .3em; color: var(--ink-3); }
+  .hero .lead { margin: 36px auto 0; max-width: 560px; font-size: 16px; color: var(--ink-2); }
+  .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
+  .pills span { border: 1px solid var(--line); padding: 2px 12px; font-size: 12px; color: var(--ink-2); }
+  .cta { display: inline-block; margin-top: 40px; padding: 16px 44px; background: var(--ink); color: var(--paper); text-decoration: none; letter-spacing: .28em; text-indent: .28em; font-size: 14px; }
+  .cta:hover { background: #2a2a2a; }
+
+  section { padding: 72px 0; border-bottom: 1px solid var(--line); }
+  h2 { margin: 0 0 32px; font-weight: 400; font-size: 13px; letter-spacing: .3em; }
+  h2 .n { color: var(--ink-3); font-weight: 300; margin-right: 14px; }
+  h3 { margin: 28px 0 8px; font-size: 15px; font-weight: 600; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--ink-3); font-size: 13px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--ink); }
+  .steps div { padding: 22px 18px 6px 0; }
+  .steps b { display: block; font-weight: 300; font-size: 28px; letter-spacing: .05em; }
+  .steps strong { display: block; margin: 6px 0 4px; font-size: 14px; }
+  .steps p { font-size: 13px; color: var(--ink-2); }
+
+  .dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { border: 1px solid var(--line); padding: 26px 24px 22px; display: flex; flex-direction: column; }
+  .card.recommended { border-color: var(--ink); box-shadow: inset 0 3px 0 var(--ink); }
+  .card .os { font-size: 20px; font-weight: 300; letter-spacing: .12em; }
+  .card .req { font-size: 12px; color: var(--ink-3); margin: 4px 0 18px; }
+  .card .badge { font-size: 10px; letter-spacing: .1em; border: 1px solid var(--ink); padding: 0 6px; margin-left: 8px; vertical-align: 3px; }
+  .btn { display: block; text-align: center; padding: 13px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); text-decoration: none; font-size: 13px; letter-spacing: .12em; margin-top: auto; }
+  .btn:hover { background: #2a2a2a; }
+  .card .file { font: 11px var(--mono); color: var(--ink-3); margin-top: 10px; text-align: center; }
+  .after-dl { margin-top: 22px; font-size: 13px; color: var(--ink-2); }
+  .after-dl a { margin-right: 18px; }
+
+  ol.flow { margin: 0; padding-left: 22px; }
+  ol.flow li { margin-bottom: 10px; }
+
+  details { border-top: 1px solid var(--line); }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; padding: 16px 4px; font-weight: 600; font-size: 14px; list-style: none; display: flex; justify-content: space-between; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "＋"; font-weight: 300; color: var(--ink-3); }
+  details[open] summary::after { content: "－"; }
+  details .body { padding: 0 4px 18px; font-size: 14px; color: var(--ink-2); }
+  details .body ol { padding-left: 20px; margin: 6px 0 10px; }
+  .quote { display: block; margin: 6px 0; padding: 8px 12px; background: var(--paper-2); border-left: 2px solid var(--ink-3); font-size: 13px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .two ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+  .two li { margin-bottom: 6px; }
+  .label { font-size: 12px; letter-spacing: .2em; font-weight: 600; margin-bottom: 10px; display: block; }
+
+  code { font: 12px var(--mono); background: var(--paper-2); padding: 1px 5px; }
+  .note-box { margin: 0 0 20px; padding: 18px 20px; background: var(--paper-2); border-left: 2px solid var(--ink); font-size: 13px; color: var(--ink-2); }
+  .disclaimer { padding: 22px 24px; border: 1px solid var(--ink); font-size: 13px; }
+  .disclaimer strong { display: block; letter-spacing: .2em; font-size: 12px; margin-bottom: 8px; }
+
+  footer { padding: 40px 0 56px; text-align: center; font-size: 11px; color: var(--ink-3); }
+  footer a { margin: 0 10px; }
+
+  @media (max-width: 680px) {
+    .steps, .dl, .two { grid-template-columns: 1fr; }
+    nav { display: none; }
+    .hero { padding: 64px 0 56px; }
+    .hero h1 { font-size: clamp(26px, 8vw, 30px); letter-spacing: .2em; text-indent: .2em; white-space: nowrap; }
+    section { padding: 56px 0; }
+    .after-dl a, .muted a, footer a { display: inline-block; padding: 10px 2px; }
+    .after-dl a { margin-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#">EA INSTALLER</a>
+    <nav>
+      <a href="#download">ダウンロード</a>
+      <a href="#howto">使い方</a>
+      <a href="#warning">起動時の警告</a>
+      <a href="#faq">よくある質問</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <h1>EA INSTALLER</h1>
+      <p class="tag">MT5 専用 EA インストーラー</p>
+      <p class="lead">EA のファイル（.mq5）を読み込むか、ソースコードを貼り付けるだけ。<br>MT5 への保存からコンパイルまで、自動で行う無料アプリです。</p>
+      <div class="pills">
+        <span>永久無料</span><span>登録・ログイン不要</span><span>インストール不要</span><span>オフラインで動作</span><span>Windows / Mac</span>
+      </div>
+      <a class="cta" href="#download">ダウンロード</a>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2><span class="n">01</span>3 ステップでインストール</h2>
+      <div class="steps">
+        <div><b>1</b><strong>アプリを開く</strong><p>ダウンロードした zip を展開して、ダブルクリックするだけ。MT5 を自動で探します。</p></div>
+        <div><b>2</b><strong>EA を入れる</strong><p>.mq5 ファイルをドラッグ＆ドロップ。またはソースコードを貼り付け。</p></div>
+        <div><b>3</b><strong>インストール開始</strong><p>保存・コンパイル・確認まで自動。完了したら MT5 のナビゲーターに表示されます。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <h2><span class="n">02</span>ダウンロード</h2>
+      <p class="note-box" id="mobileNote" hidden>スマートフォンでご覧の場合：EA INSTALLER はパソコン（Windows / Mac）用のアプリです。このページをパソコンで開いてダウンロードしてください。</p>
+      <div class="dl">
+        <div class="card" id="cardWin">
+          <div class="os">Windows<span class="badge" hidden>お使いの PC</span></div>
+          <div class="req">Windows 10 / 11（64bit）・MT5（XM など証券会社版も可）</div>
+          <a class="btn" href="download/EA-INSTALLER-windows-x64.zip" download>Windows 版をダウンロード</a>
+          <div class="file">EA-INSTALLER-windows-x64.zip（約 3MB）</div>
+        </div>
+        <div class="card" id="cardMac">
+          <div class="os">Mac<span class="badge" hidden>お使いの PC</span></div>
+          <div class="req">macOS 12 以降（Intel / Apple シリコン）・公式 Mac 版 MT5</div>
+          <a class="btn" href="download/EA-INSTALLER-mac.zip" download>Mac 版をダウンロード</a>
+          <div class="file">EA-INSTALLER-mac.zip（約 6MB）</div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:20px">バージョン 1.1.1</p>
+      <p class="after-dl">
+        <a href="download/SHA256SUMS.txt">SHA256（改ざん確認用）</a>
+      </p>
+      <p class="muted">初回起動時に OS のセキュリティ警告が表示されます。<a href="#warning">理由と開き方はこちら</a>。</p>
+    </div>
+  </section>
+
+  <section id="howto">
+    <div class="wrap">
+      <h2><span class="n">03</span>使い方</h2>
+      <ol class="flow">
+        <li>ダウンロードした zip を展開します（Windows は右クリック →「すべて展開」、Mac はダブルクリック）。<br><span class="muted">zip の中から直接起動せず、必ず展開してから使ってください。</span></li>
+        <li><code>EA-INSTALLER.exe</code>（Windows）または <code>EA INSTALLER</code>（Mac）をダブルクリックします。</li>
+        <li>「インストール先」で MT5 を選びます。MT5 が複数ある場合は、使いたいものを選んでください。</li>
+        <li>EA の <code>.mq5</code> ファイルを画面にドラッグ＆ドロップするか「ファイルを選択」。ソースコードを貼り付けても構いません。EA 名は自動で入ります。</li>
+        <li>「インストール開始」を押します。Mac ではコンパイルに 1〜2 分かかることがあります。</li>
+        <li>完了画面で「MT5 を開く」。MT5 の「ナビゲーター」→「エキスパートアドバイザ」に表示されます。表示されないときは、ナビゲーター内で右クリック →「更新」。</li>
+      </ol>
+      <p class="muted" style="margin-top:16px">EA を使うには、MT5 で EA をチャートにドラッグし、設定内容を確認してから自動売買を有効にします。まずはデモ口座で動作を確認してください。</p>
+    </div>
+  </section>
+
+  <section id="warning">
+    <div class="wrap">
+      <h2><span class="n">04</span>起動時のセキュリティ警告について</h2>
+      <p>このアプリには、有料の電子署名（Windows のコード署名証明書・Apple の公証）を付けていません。無料配布を続けるためです。
+      そのため、初めて起動するときに OS の警告が表示されます。<strong>これはウイルスが見つかったという意味ではなく、「発行元を確認できないアプリ」であることを知らせる表示です。</strong></p>
+      <p>セキュリティ機能を無効にする必要はありません。無効にしないでください。このサイト以外から入手したファイルは使用しないでください。</p>
+
+      <details>
+        <summary>Windows：「Windows によって PC が保護されました」と表示された</summary>
+        <div class="body">
+          <span class="quote">Microsoft Defender SmartScreen は認識されないアプリの起動を停止しました。</span>
+          <ol>
+            <li>「詳細情報」を押します。</li>
+            <li>「実行」を押します。</li>
+          </ol>
+          ダウンロード時にブラウザが「一般的にダウンロードされていません」と表示した場合は、このサイトから入手したことを確認したうえで「保存」を選んでください。
+          ウイルス対策ソフトが反応した場合は無理に許可せず、SHA256 の値が一致するか確認するか、配布者に連絡してください。
+        </div>
+      </details>
+      <details>
+        <summary>Mac（macOS 15 以降）：「“EA INSTALLER”は開いていません」と表示された</summary>
+        <div class="body">
+          <ol>
+            <li>表示されたメッセージで「完了」を押します。</li>
+            <li>「システム設定」→「プライバシーとセキュリティ」を開き、下の方にある「“EA INSTALLER”は Mac を保護するためにブロックされました」の「このまま開く」を押します。</li>
+            <li>確認画面で「このまま開く」を押し、Mac のパスワード（または Touch ID）を入力します。</li>
+          </ol>
+          この操作は、このアプリ 1 つだけを例外として開く操作です。Gatekeeper 全体を無効にする必要はありません。
+        </div>
+      </details>
+      <details>
+        <summary>Mac（macOS 14 以前）：「開発元を確認できないため開けません」と表示された</summary>
+        <div class="body">
+          「EA INSTALLER」を Control キーを押しながらクリック（または右クリック）→「開く」→ 確認画面で「開く」。
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2><span class="n">05</span>安全への配慮</h2>
+      <div class="two">
+        <div>
+          <span class="label">行うこと</span>
+          <ul>
+            <li>MT5 の <code>MQL5/Experts</code> に EA を保存</li>
+            <li>MT5 付属の MetaEditor でコンパイル</li>
+            <li>DLL の使用・外部通信など、リスクのある処理を検出して警告</li>
+            <li>同名の EA は勝手に上書きせず、上書き・別名保存・キャンセルを選択</li>
+            <li>上書き時は元のファイルをバックアップ</li>
+            <li>失敗したときは元の状態に戻す</li>
+          </ul>
+        </div>
+        <div>
+          <span class="label">行わないこと</span>
+          <ul>
+            <li>インターネット通信（ソースコードや個人情報を送信しません）</li>
+            <li>口座番号・パスワードなど口座情報の読み取り</li>
+            <li>ソースコードの書き換え・自動修正</li>
+            <li>自動売買の有効化、チャートへの EA の設定</li>
+            <li>管理者権限の要求</li>
+            <li>インストール対象以外のファイルの変更・削除</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2><span class="n">06</span>よくある質問</h2>
+      <details>
+        <summary>本当に無料ですか？ 回数や期限の制限は？</summary>
+        <div class="body">永久無料です。登録・ログイン・利用回数や期限の制限はありません。アプリ内に課金機能もありません。</div>
+      </details>
+      <details>
+        <summary>MT5 が見つからないと表示されます</summary>
+        <div class="body">MT5 を一度起動してから、アプリの「再検出」を押してください。それでも見つからない場合は「フォルダを指定する」から、MT5 の「ファイル」→「データフォルダを開く」で表示されるフォルダを選んでください。</div>
+      </details>
+      <details>
+        <summary>コンパイルエラーになりました</summary>
+        <div class="body">ファイルや貼り付けたコードが途中で切れていないか確認してください。直らない場合は、画面の「エラー内容をコピー」で内容をコピーし、EA の提供者に連絡してください。失敗したときは自動で元の状態に戻るので、MT5 に影響はありません。</div>
+      </details>
+      <details>
+        <summary>アプリを使わずにインストールする方法は？</summary>
+        <div class="body">
+          <ol>
+            <li>MT5 のメニュー「ファイル」→「データフォルダを開く」。</li>
+            <li>開いたフォルダの <code>MQL5</code> → <code>Experts</code> に、EA の <code>.mq5</code> ファイルをコピーします。</li>
+            <li>MT5 のナビゲーターでその EA を右クリック →「修正」で MetaEditor を開き、「コンパイル」を押します。</li>
+          </ol>
+        </div>
+      </details>
+      <details>
+        <summary>アプリを削除したら EA は使えなくなりますか？</summary>
+        <div class="body">使えます。EA は MT5 のフォルダに保存されるので、アプリを削除してもそのまま使えます。アプリ自体もインストールしていないので、フォルダごと削除するだけでアンインストールできます。</div>
+      </details>
+      <details>
+        <summary>スマートフォン版の MT5 で使えますか？</summary>
+        <div class="body">使えません。EA は Windows / Mac の MT5（デスクトップ版）でのみ動作します。</div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="disclaimer">
+        <strong>免責事項</strong>
+        EA は利益を保証する商品ではありません。過去の検証成績は将来の利益を保証しません。
+        EA の内容とリスクはご自身で確認し、まずはデモ口座で動作を確認してください。
+        投資判断はご自身の責任で行ってください。本アプリおよび EA の利用によって生じた損害について、作者は責任を負いません。
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a data-link="note" href="#" id="noteLink">note</a>
+    <p>© EA INSTALLER　このサイトはアクセス解析・Cookie を使用していません。</p>
+  </div>
+</footer>
+
+<script>
+  // ===== note へのリンクを載せる場合はここに書く（任意） =====
+  var NOTE_URL = "";         // note のページ URL（空なら非表示）
+  // ==========================================
+  (function () {
+    var note = document.getElementById("noteLink");
+    if (NOTE_URL) note.href = NOTE_URL; else note.hidden = true;
+
+    // お使いの OS のカードを強調
+    var ua = navigator.userAgent;
+    // iPhone / iPad の UA には "Mac OS X" が含まれるため、スマホ・タブレットを先に判定する
+    var isMobile = /iPhone|iPad|iPod|Android/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPadOS のデスクトップ表示
+    if (isMobile) document.getElementById("mobileNote").hidden = false;
+    var id = isMobile ? "" : /Windows/.test(ua) ? "cardWin" : /Macintosh|Mac OS X/.test(ua) ? "cardMac" : "";
+    if (id) {
+      var c = document.getElementById(id);
+      c.classList.add("recommended");
+      c.querySelector(".badge").hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>
